@@ -22,5 +22,23 @@ services:
       interval: 5s
       retries: 10
 
+  ingestor:
+    build: ./services/ingestor
+    container_name: storm-ingestor
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
+      REDIS_URL: ${REDIS_URL_DOCKER}
+      CHANGES_STREAM: ${CHANGES_STREAM}
+      ALERT_AREA: ${ALERT_AREA}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS}
+      LOG_LEVEL: ${LOG_LEVEL}
+      NWS_USER_AGENT: ${NWS_USER_AGENT}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
