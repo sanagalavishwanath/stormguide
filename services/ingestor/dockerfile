@@ -1,0 +1,24 @@
+FROM python:3.12-slim
+
+# Get the uv tool from its official image
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+WORKDIR /app
+
+# Show logs immediately (Python normally buffers output inside containers)
+ENV PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+
+# 1) Install dependencies first (cached unless pyproject/uv.lock change)
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project --no-dev
+
+# 2) Then copy the code (changes often, so it comes last)
+COPY . .
+RUN uv sync --frozen --no-dev
+
+# Use the project's virtual environment
+ENV PATH="/app/.venv/bin:$PATH"
+
+CMD ["python", "run_ingestor.py"]
